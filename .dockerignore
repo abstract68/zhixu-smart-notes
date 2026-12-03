@@ -1,0 +1,11 @@
+node_modules
+dist
+.venv
+.git
+.chrome-test
+__pycache__
+*.pyc
+*.db
+*.png
+backend/tests
+.pytest_cache

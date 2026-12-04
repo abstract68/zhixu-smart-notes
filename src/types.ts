@@ -3,8 +3,7 @@ export type View =
   | "notes"
   | "graph"
   | "review"
-  | "library"
-  | "showcase";
+  | "library";
 
 export type ConceptType = "核心概念" | "方法" | "原理" | "工具" | "应用";
 

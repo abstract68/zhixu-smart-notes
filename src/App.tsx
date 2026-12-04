@@ -36,7 +36,6 @@ import {
   PanelRightOpen,
   PencilLine,
   Plus,
-  Presentation,
   Quote,
   Redo2,
   RotateCcw,
@@ -63,7 +62,6 @@ import {
 import KnowledgeGraph from "./components/KnowledgeGraph";
 import CourseDialog, { type NewCourseInput } from "./components/CourseDialog";
 import AuthScreen, { type AuthSubmitData } from "./components/AuthScreen";
-import ShowcasePage from "./components/ShowcasePage";
 import { createNote, seedData, stripHtml, unarchivedCourse } from "./data";
 import { analyzeNote } from "./lib/analyzer";
 import {
@@ -115,7 +113,6 @@ const navItems: Array<{ id: View; label: string; icon: typeof LayoutDashboard }>
   { id: "graph", label: "知识图谱", icon: Network },
   { id: "review", label: "复习计划", icon: GraduationCap },
   { id: "library", label: "知识库", icon: LibraryBig },
-  { id: "showcase", label: "验收展示", icon: Presentation },
 ];
 
 const viewMeta: Record<View, { eyebrow: string; title: string }> = {
@@ -124,7 +121,6 @@ const viewMeta: Record<View, { eyebrow: string; title: string }> = {
   graph: { eyebrow: "知识连接", title: "知识图谱" },
   review: { eyebrow: "巩固记忆", title: "复习计划" },
   library: { eyebrow: "全部内容", title: "我的知识库" },
-  showcase: { eyebrow: "PROJECT SHOWCASE", title: "项目验收展示" },
 };
 
 function requestedView(): View {
@@ -132,8 +128,7 @@ function requestedView(): View {
   return value === "notes" ||
     value === "graph" ||
     value === "review" ||
-    value === "library" ||
-    value === "showcase"
+    value === "library"
     ? value
     : "dashboard";
 }
@@ -2652,16 +2647,6 @@ export default function App() {
     );
   }
 
-  if (view === "showcase") {
-    return (
-      <ShowcasePage
-        backendOnline={backendStatus === "online"}
-        onExit={() => setView("dashboard")}
-        onNavigate={(targetView) => setView(targetView)}
-      />
-    );
-  }
-
   const displayName = authUser?.displayName ?? "本地体验用户";
   const avatarText = displayName.trim().slice(0, 1) || "知";
 
@@ -2673,7 +2658,6 @@ export default function App() {
         error={authError}
         onSubmit={handleAuthSubmit}
         onOffline={enterOfflineMode}
-        onShowcase={() => setView("showcase")}
       />
     );
   }

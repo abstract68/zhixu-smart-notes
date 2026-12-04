@@ -11,7 +11,6 @@ import {
   LoaderCircle,
   LockKeyhole,
   Network,
-  Presentation,
   Sparkles,
   UserRound,
 } from "lucide-react";
@@ -29,14 +28,12 @@ export default function AuthScreen({
   error,
   onSubmit,
   onOffline,
-  onShowcase,
 }: {
   backendStatus: "checking" | "online" | "offline";
   busy: boolean;
   error: string;
   onSubmit: (data: AuthSubmitData) => void;
   onOffline: () => void;
-  onShowcase: () => void;
 }) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [username, setUsername] = useState("");
@@ -131,12 +128,6 @@ export default function AuthScreen({
             </div>
             <strong>知序</strong>
           </div>
-
-          <button className="auth-showcase-entry" onClick={onShowcase}>
-            <Presentation size={15} />
-            查看 8 分钟项目验收展示
-            <ArrowRight size={14} />
-          </button>
 
           <div className="auth-form-heading">
             <span className="eyebrow">{mode === "login" ? "WELCOME BACK" : "CREATE ACCOUNT"}</span>

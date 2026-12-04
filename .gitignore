@@ -8,6 +8,7 @@ backend/*.db
 backend/tests/*.db
 *.db
 *.doc
+*.docx
 *.zip
 screenshot*.png
 *.tsbuildinfo

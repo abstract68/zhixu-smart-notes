@@ -35,7 +35,13 @@ from .schemas import (
     ReviewRecordSchema,
     UserSchema,
 )
-from .seed import DEMO_PASSWORD, DEMO_USERNAME, ensure_demo_user, seed_user_state
+from .seed import (
+    DEMO_PASSWORD,
+    DEMO_USERNAME,
+    ensure_all_users_have_unarchived_course,
+    ensure_demo_user,
+    seed_user_state,
+)
 
 
 @asynccontextmanager
@@ -44,6 +50,7 @@ async def lifespan(_app: FastAPI):
     db = SessionLocal()
     try:
         ensure_demo_user(db)
+        ensure_all_users_have_unarchived_course(db)
     finally:
         db.close()
     yield

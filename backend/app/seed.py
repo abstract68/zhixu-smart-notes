@@ -9,6 +9,31 @@ from .models import CourseModel, NoteModel, ReviewRecordModel, UserModel
 
 DEMO_USERNAME = "demo"
 DEMO_PASSWORD = "zhixu123"
+UNARCHIVED_COURSE_ID = "inbox"
+
+
+def ensure_unarchived_course(db: Session, user_id: str) -> None:
+    existing = db.scalar(
+        select(CourseModel).where(
+            CourseModel.user_id == user_id,
+            CourseModel.id == UNARCHIVED_COURSE_ID,
+        )
+    )
+    if existing:
+        return
+    db.add(
+        CourseModel(
+            user_id=user_id,
+            id=UNARCHIVED_COURSE_ID,
+            name="未归档笔记",
+            short_name="INBOX",
+            color="#7a776e",
+            soft_color="#f0eee8",
+            icon="Inbox",
+            position=-1,
+        )
+    )
+    db.commit()
 
 
 def seed_user_state(db: Session, user_id: str) -> None:
@@ -16,9 +41,20 @@ def seed_user_state(db: Session, user_id: str) -> None:
         select(CourseModel).where(CourseModel.user_id == user_id).limit(1)
     )
     if existing:
+        ensure_unarchived_course(db, user_id)
         return
 
     courses = [
+        CourseModel(
+            user_id=user_id,
+            id=UNARCHIVED_COURSE_ID,
+            name="未归档笔记",
+            short_name="INBOX",
+            color="#7a776e",
+            soft_color="#f0eee8",
+            icon="Inbox",
+            position=0,
+        ),
         CourseModel(
             user_id=user_id,
             id="web",
@@ -27,7 +63,7 @@ def seed_user_state(db: Session, user_id: str) -> None:
             color="#6657d9",
             soft_color="#eeebff",
             icon="Code2",
-            position=0,
+            position=1,
         ),
         CourseModel(
             user_id=user_id,
@@ -37,7 +73,7 @@ def seed_user_state(db: Session, user_id: str) -> None:
             color="#e27350",
             soft_color="#fff0ea",
             icon="Cpu",
-            position=1,
+            position=2,
         ),
         CourseModel(
             user_id=user_id,
@@ -47,7 +83,7 @@ def seed_user_state(db: Session, user_id: str) -> None:
             color="#bf7c24",
             soft_color="#fff5df",
             icon="Sparkles",
-            position=2,
+            position=3,
         ),
     ]
     db.add_all(courses)
@@ -140,3 +176,8 @@ def ensure_demo_user(db: Session) -> None:
     db.add(demo)
     db.commit()
     seed_user_state(db, demo.id)
+
+
+def ensure_all_users_have_unarchived_course(db: Session) -> None:
+    for user in db.scalars(select(UserModel)).all():
+        ensure_unarchived_course(db, user.id)

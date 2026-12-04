@@ -7,6 +7,7 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock3,
   Cloud,
   CloudOff,
@@ -19,6 +20,7 @@ import {
   GraduationCap,
   Heading2,
   Highlighter,
+  Inbox,
   Italic,
   LayoutDashboard,
   LibraryBig,
@@ -62,7 +64,7 @@ import KnowledgeGraph from "./components/KnowledgeGraph";
 import CourseDialog, { type NewCourseInput } from "./components/CourseDialog";
 import AuthScreen, { type AuthSubmitData } from "./components/AuthScreen";
 import ShowcasePage from "./components/ShowcasePage";
-import { createNote, seedData, stripHtml } from "./data";
+import { createNote, seedData, stripHtml, unarchivedCourse } from "./data";
 import { analyzeNote } from "./lib/analyzer";
 import {
   type AuthUser,
@@ -146,10 +148,22 @@ const courseIcons = {
   Cpu,
   Database,
   Sparkles,
+  Inbox,
 };
 
 function dataStorageKey(userId?: string): string {
   return userId ? `zhixu-app-data-v2::${userId}` : GUEST_STORAGE_KEY;
+}
+
+function normalizeAppData(data: AppData): AppData {
+  const courses = data.courses.some((course) => course.id === unarchivedCourse.id)
+    ? data.courses
+    : [unarchivedCourse, ...data.courses];
+  return {
+    ...data,
+    courses,
+    reviewRecords: data.reviewRecords ?? {},
+  };
 }
 
 function loadStoredData(storageKey: string): AppData {
@@ -157,10 +171,7 @@ function loadStoredData(storageKey: string): AppData {
     const saved = localStorage.getItem(storageKey);
     if (!saved) return seedData;
     const parsed = JSON.parse(saved) as AppData;
-    return {
-      ...parsed,
-      reviewRecords: parsed.reviewRecords ?? {},
-    };
+    return normalizeAppData(parsed);
   } catch {
     return seedData;
   }
@@ -460,10 +471,7 @@ export default function App() {
           try {
             const user = await fetchCurrentUser();
             const serverState = await fetchBackendState();
-            const normalized: AppData = {
-              ...serverState,
-              reviewRecords: serverState.reviewRecords ?? {},
-            };
+            const normalized = normalizeAppData(serverState);
             setAuthUser(user);
             localStorage.setItem(
               dataStorageKey(user.id),
@@ -602,10 +610,7 @@ export default function App() {
               displayName: input.displayName,
             });
       const serverState = await fetchBackendState();
-      const normalized: AppData = {
-        ...serverState,
-        reviewRecords: serverState.reviewRecords ?? {},
-      };
+      const normalized = normalizeAppData(serverState);
       setBackendStatus("online");
       setAuthUser(session.user);
       setAllowGuest(false);
@@ -687,10 +692,16 @@ export default function App() {
     updateNote(noteId, { favorite: !note.favorite });
   }
 
+  function moveNoteToCourse(noteId: string, courseId: string) {
+    const note = data.notes.find((item) => item.id === noteId);
+    const course = data.courses.find((item) => item.id === courseId);
+    if (!note || !course || note.courseId === courseId) return;
+    updateNote(noteId, { courseId });
+    showToast(`笔记已移动到“${course.name}”`);
+  }
+
   function createNewNote() {
-    const courseId =
-      selectedCourseId !== "all" ? selectedCourseId : (data.courses[0]?.id ?? "web");
-    const note = createNote(courseId);
+    const note = createNote(unarchivedCourse.id);
     setData((current) => ({ ...current, notes: [note, ...current.notes] }));
     setActiveNoteId(note.id);
     setView("notes");
@@ -819,11 +830,11 @@ export default function App() {
       if (!Array.isArray(parsed.courses) || !Array.isArray(parsed.notes)) {
         throw new Error("Invalid backup");
       }
-      const restored: AppData = {
+      const restored = normalizeAppData({
         courses: parsed.courses,
         notes: parsed.notes,
         reviewRecords: parsed.reviewRecords ?? {},
-      };
+      });
       setData(restored);
       setActiveNoteId(restored.notes[0]?.id ?? "");
       setGraphNoteId(restored.notes[0]?.id ?? "");
@@ -1463,16 +1474,30 @@ export default function App() {
                     </button>
                   </div>
                   <div className="document-tags">
-                    <span
-                      className="course-pill"
+                    <label
+                      className="course-selector"
                       style={{
                         color: activeCourse.color,
                         backgroundColor: activeCourse.softColor,
                       }}
+                      title="更改笔记所属课程"
                     >
                       <CourseIcon course={activeCourse} size={13} />
-                      {activeCourse.name}
-                    </span>
+                      <select
+                        value={activeNote.courseId}
+                        onChange={(event) =>
+                          moveNoteToCourse(activeNote.id, event.target.value)
+                        }
+                        aria-label="选择笔记所属课程"
+                      >
+                        {data.courses.map((course) => (
+                          <option key={course.id} value={course.id}>
+                            {course.name}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown size={11} />
+                    </label>
                     {activeNote.tags.map((tag) => (
                       <span key={tag} className="tag editable-tag">
                         #{tag}

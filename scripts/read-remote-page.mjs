@@ -35,5 +35,10 @@ const result = await command("Runtime.evaluate", {
   returnByValue: true,
   awaitPromise: true,
 });
-console.log(result.result?.value ?? "");
+if (result.exceptionDetails) {
+  console.error(JSON.stringify(result.exceptionDetails, null, 2));
+  process.exitCode = 1;
+} else {
+  console.log(result.result?.value ?? "");
+}
 socket.close();

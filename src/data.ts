@@ -1,7 +1,17 @@
-import type { AppData, Note } from "./types";
+import type { AppData, Course, Note } from "./types";
+
+export const unarchivedCourse: Course = {
+  id: "inbox",
+  name: "未归档笔记",
+  shortName: "INBOX",
+  color: "#7a776e",
+  softColor: "#f0eee8",
+  icon: "Inbox",
+};
 
 export const seedData: AppData = {
   courses: [
+    unarchivedCourse,
     {
       id: "web",
       name: "Web 应用开发",
@@ -312,7 +322,7 @@ export const seedData: AppData = {
 export const starterContent =
   "<h2>今天学了什么？</h2><p>在这里记录课堂重点、自己的理解和疑问。你也可以点击右上角导入 PDF，或使用工具栏快速排版。</p><blockquote>小提示：内容越完整，智能分析生成的知识图谱越准确。</blockquote>";
 
-export function createNote(courseId: string): Note {
+export function createNote(courseId = unarchivedCourse.id): Note {
   const now = new Date();
   return {
     id: `note-${now.getTime()}`,

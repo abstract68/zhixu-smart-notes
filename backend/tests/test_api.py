@@ -74,6 +74,11 @@ def test_authentication_and_demo_user():
         me = client.get("/api/auth/me", headers=auth_headers(payload["token"]))
         assert me.status_code == 200
         assert me.json()["displayName"] == "胥可"
+        state = client.get(
+            "/api/state",
+            headers=auth_headers(payload["token"]),
+        ).json()
+        assert any(course["id"] == "inbox" for course in state["courses"])
 
 
 def test_state_round_trip_is_authenticated():
